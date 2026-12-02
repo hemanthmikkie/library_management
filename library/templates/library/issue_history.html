@@ -1,0 +1,114 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Issue &amp; Return History | Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Issue &amp; Return History</h1>
+        <p class="text-muted mb-0">Track borrowed books, due dates, and record returns.</p>
+    </div>
+    <a href="{% url 'library:issue_book' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Issue Book
+    </a>
+</div>
+
+<div class="card card-clean bg-white mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    class="form-control"
+                    placeholder="Filter by book title, ISBN, or member name..."
+                >
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="ISSUED" {% if status_filter == 'ISSUED' %}selected{% endif %}>Issued</option>
+                    <option value="RETURNED" {% if status_filter == 'RETURNED' %}selected{% endif %}>Returned</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+                {% if query or status_filter %}
+                    <a href="{% url 'library:issue_history' %}" class="btn btn-outline-secondary">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-clean bg-white">
+    <div class="card-body p-0">
+        {% if records %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ record.book.title }}</div>
+                                    <div class="small text-muted">ISBN: {{ record.book.isbn }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ record.member.full_name }}</div>
+                                    <div class="small text-muted">{{ record.member.email }}</div>
+                                </td>
+                                <td>{{ record.issue_date }}</td>
+                                <td>{{ record.due_date }}</td>
+                                <td>
+                                    {% if record.return_date %}
+                                        {{ record.return_date }}
+                                    {% else %}
+                                        <span class="text-muted">&mdash;</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if record.status == 'RETURNED' %}
+                                        <span class="badge text-bg-success">Returned</span>
+                                    {% elif record.is_overdue %}
+                                        <span class="badge text-bg-danger">Overdue</span>
+                                    {% else %}
+                                        <span class="badge text-bg-warning">Issued</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    {% if record.status == 'ISSUED' %}
+                                        <form method="post" action="{% url 'library:return_book' record.pk %}" class="d-inline" onsubmit="return confirm('Mark &quot;{{ record.book.title|escapejs }}&quot; as returned?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="bi bi-arrow-return-left me-1"></i>Return
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">Completed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                No issue records match your filter.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

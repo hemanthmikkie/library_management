@@ -1,0 +1,109 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Dashboard | Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Library Dashboard</h1>
+        <p class="text-muted mb-0">Overview of catalog stock, registered members, and active loans.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'library:book_create' %}" class="btn btn-outline-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Book
+        </a>
+        <a href="{% url 'library:member_create' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-person-plus me-1"></i>Add Member
+        </a>
+        <a href="{% url 'library:issue_book' %}" class="btn btn-primary">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Issue Book
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-white h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Book Titles</div>
+                <div class="display-6 fw-bold text-primary my-1">{{ total_titles }}</div>
+                <div class="small text-muted">{{ total_copies }} total copies</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-white h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Available Copies</div>
+                <div class="display-6 fw-bold text-success my-1">{{ available_copies }}</div>
+                <div class="small text-muted">Ready to issue</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-white h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Registered Members</div>
+                <div class="display-6 fw-bold text-info my-1">{{ total_members }}</div>
+                <div class="small text-muted">Active profiles</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card bg-white h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase fw-semibold">Currently Issued</div>
+                <div class="display-6 fw-bold text-warning my-1">{{ active_issues }}</div>
+                <div class="small text-danger">{{ overdue_issues }} overdue</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card card-clean bg-white">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h5 mb-0">Recent Issue &amp; Return Activity</h2>
+        <a href="{% url 'library:issue_history' %}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        {% if recent_records %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in recent_records %}
+                            <tr>
+                                <td class="fw-medium">{{ record.book.title }}</td>
+                                <td>{{ record.member.full_name }}</td>
+                                <td>{{ record.issue_date }}</td>
+                                <td>{{ record.due_date }}</td>
+                                <td>
+                                    {% if record.status == 'RETURNED' %}
+                                        <span class="badge text-bg-success">Returned</span>
+                                    {% elif record.is_overdue %}
+                                        <span class="badge text-bg-danger">Overdue</span>
+                                    {% else %}
+                                        <span class="badge text-bg-warning">Issued</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                No issue records yet. <a href="{% url 'library:issue_book' %}">Issue the first book</a>.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

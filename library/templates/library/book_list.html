@@ -1,0 +1,101 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Books | Library Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 mb-1">Books Catalog</h1>
+        <p class="text-muted mb-0">Search, add, update, or remove books from the library.</p>
+    </div>
+    <a href="{% url 'library:book_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>Add Book
+    </a>
+</div>
+
+<div class="card card-clean bg-white mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    class="form-control"
+                    placeholder="Search by title, author, or ISBN..."
+                >
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+                {% if query %}
+                    <a href="{% url 'library:book_list' %}" class="btn btn-outline-secondary">Reset</a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-clean bg-white">
+    <div class="card-body p-0">
+        {% if books %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>ISBN</th>
+                            <th class="text-center">Total Qty</th>
+                            <th class="text-center">Available</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                            <tr>
+                                <td class="fw-semibold">{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td><code>{{ book.isbn }}</code></td>
+                                <td class="text-center">{{ book.quantity }}</td>
+                                <td class="text-center">
+                                    {% if book.available_quantity > 0 %}
+                                        <span class="badge text-bg-success">{{ book.available_quantity }} available</span>
+                                    {% else %}
+                                        <span class="badge text-bg-danger">Out of stock</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    {% if book.available_quantity > 0 %}
+                                        <a href="{% url 'library:issue_book' %}?book={{ book.pk }}" class="btn btn-sm btn-outline-success me-1">
+                                            <i class="bi bi-box-arrow-up-right"></i> Issue
+                                        </a>
+                                    {% endif %}
+                                    <a href="{% url 'library:book_update' book.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <form method="post" action="{% url 'library:book_delete' book.pk %}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete &quot;{{ book.title|escapejs }}&quot;?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-4 text-center text-muted">
+                {% if query %}
+                    No books found matching "<strong>{{ query }}</strong>".
+                {% else %}
+                    No books in the catalog yet. <a href="{% url 'library:book_create' %}">Add your first book</a>.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
